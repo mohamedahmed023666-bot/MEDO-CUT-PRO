@@ -1,8 +1,8 @@
 {
   "name": "medo-cut-pro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Professional video editor foundation for Windows and Android",
+  "description": "Desktop video editor with FFmpeg timeline export",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -14,7 +14,8 @@
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "ffmpeg-static": "^5.2.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",

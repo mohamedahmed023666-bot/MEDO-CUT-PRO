@@ -29,6 +29,7 @@ ipcMain.handle('medocut:export', async (_event, project) => {
  const ratio = project.aspect === '9:16' ? '1080:1920' : project.aspect === '1:1' ? '1080:1080' : project.aspect === '4:5' ? '1080:1350' : '1920:1080';
  const filters = [];
  const labels = [];
+ const totalVideoDuration = videos.reduce((sum, clip) => sum + Math.max(0.1, Number(clip.length) || 1), 0);
  videos.forEach((clip, i) => {
    const label = 'v' + i;
    filters.push('[' + i + ':v]trim=duration=' + Math.max(0.1, Number(clip.length) || 1) + ',setpts=PTS-STARTPTS,scale=' + ratio.replace(':', ':') + ':force_original_aspect_ratio=decrease,pad=' + ratio + ':(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30[' + label + ']');
@@ -45,13 +46,13 @@ ipcMain.handle('medocut:export', async (_event, project) => {
      filters.push('[' + inputIndex + ':a]atrim=duration=' + Math.max(0.1, Number(clip.length) || 1) + ',asetpts=PTS-STARTPTS,volume=' + volume + ',adelay=' + delay + '|' + delay + '[' + label + ']');
      audioLabels.push('[' + label + ']');
    });
-   filters.push(audioLabels.join('') + 'amix=inputs=' + audios.length + ':duration=longest:normalize=0[aout]');
+   filters.push(audioLabels.join('') + 'amix=inputs=' + audios.length + ':duration=longest:normalize=0,apad[aout]');
  }
  args.push('-filter_complex', filters.join(';'), '-map', '[vout]');
  if (audios.length) args.push('-map', '[aout]');
  args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
  if (audios.length) args.push('-c:a', 'aac', '-b:a', '192k');
- args.push('-shortest', chosen.filePath);
+ args.push('-t', String(totalVideoDuration), chosen.filePath);
  await new Promise((resolve, reject) => {
    const child = spawn(ffmpegPath, args, { windowsHide: true });
    let error = '';

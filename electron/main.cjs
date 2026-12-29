@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const ffmpegPath = require('ffmpeg-static');
@@ -63,5 +64,35 @@ ipcMain.handle('medocut:export', async (_event, project) => {
  return { cancelled: false, filePath: chosen.filePath };
 });
 
-app.whenReady().then(()=>{createWindow();app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+function setupAutoUpdates() {
+ if (!app.isPackaged) return;
+ autoUpdater.autoDownload = true;
+ autoUpdater.autoInstallOnAppQuit = true;
+ autoUpdater.on('update-available', () => {
+   dialog.showMessageBox({ type: 'info', title: 'تحديث جديد', message: 'يوجد تحديث جديد لـ MEDO CUT PRO وسيبدأ تنزيله تلقائياً.' });
+ });
+ autoUpdater.on('update-downloaded', async () => {
+   const result = await dialog.showMessageBox({
+     type: 'info',
+     buttons: ['إعادة التشغيل والتحديث', 'لاحقاً'],
+     defaultId: 0,
+     cancelId: 1,
+     title: 'التحديث جاهز',
+     message: 'تم تنزيل تحديث MEDO CUT PRO. أعد تشغيل البرنامج لتثبيته.'
+   });
+   if (result.response === 0) autoUpdater.quitAndInstall();
+ });
+ autoUpdater.on('error', (error) => {
+   console.error('MEDO CUT PRO updater error:', error);
+ });
+ setTimeout(() => {
+   autoUpdater.checkForUpdates().catch(error => console.error('Update check failed:', error));
+ }, 5000);
+}
+
+app.whenReady().then(()=>{
+ createWindow();
+ setupAutoUpdates();
+ app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});
+});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});

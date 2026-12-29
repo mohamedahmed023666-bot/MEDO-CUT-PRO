@@ -1,10 +1,18 @@
 # MEDO CUT PRO
 
-Professional video-editing suite for Windows and Android. This repository starts with the desktop foundation and a modular architecture for a shared editing core, media pipeline, effects, transitions, audio, titles, and hybrid AI tools.
+Professional video editor foundation for Windows, with an architecture intended to grow toward Android.
 
-## Current status
+## Version 0.2.0
 
-The first commit provides a runnable desktop UI prototype: media import, preview player, editable multi-track timeline, clip selection, basic trimming controls, project settings, and a polished dark interface. Actual frame-accurate rendering/export, FFmpeg integration, and Android packaging are planned next; controls that are not implemented are clearly marked as coming soon.
+- Import video, audio, and image assets into a local media bin.
+- Multi-track timeline with clip selection and duration editing.
+- Live preview for the selected video or image.
+- Live CSS-based look presets plus brightness, contrast, and saturation controls.
+- Per-clip transition selection metadata and audio-level control.
+- Save project structure as a `.medocut.json` file.
+- Download the selected original asset.
+
+> Important: this is still an editor foundation, not a finished nonlinear rendering engine. Timeline compositing, true transitions, audio mixing, subtitle rendering, and final timeline export are not implemented yet. The “Download selected file” action downloads the original source asset; it does not render the edited timeline.
 
 ## Requirements
 - Node.js 20+
@@ -21,13 +29,9 @@ npm run dev
 npm run build
 ```
 
-## Architecture direction
-- `apps/desktop`: Electron + React desktop editor
-- `apps/android`: Android client (planned)
-- `packages/editor-core`: timeline, project model, undo/redo, media metadata (planned)
-- `packages/media-engine`: FFmpeg-backed decoding and export (planned)
-- `packages/effects`: transitions, filters, titles, audio effects (planned)
-- `packages/ai`: hybrid local/cloud AI adapters (planned)
-
-## License
-MIT (see `LICENSE`).
+## Next engineering milestones
+1. Media metadata probing and robust project relinking.
+2. FFmpeg-based timeline renderer and export profiles (H.264/H.265, 1080p/4K).
+3. Real transition compositing, audio mixing, waveform generation, and title tracks.
+4. Undo/redo, autosave, and project recovery.
+5. AI adapters and Android client.

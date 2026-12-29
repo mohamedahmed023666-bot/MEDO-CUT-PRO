@@ -24,7 +24,7 @@ export default function App(){
  function saveProject(){const data={format:'MEDO-CUT-PRO',version:1,project,aspect,tracks,media:media.map(({id,name,kind,duration})=>({id,name,kind,duration})),clips};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${project.replace(/[^\p{L}\p{N}-]+/gu,'_')}.medocut.json`;a.click();URL.revokeObjectURL(a.href);setNotice('تم حفظ ملف بيانات المشروع؛ احتفظ بملفات الوسائط الأصلية أيضاً');}
  async function exportTimeline(){
   if(!window.medocut){setNotice('تصدير الفيديو النهائي متاح في نسخة Windows المكتبية فقط');return;}
-  const videoClips=clips.filter(c=>c.track===0).sort((x,y)=>x.start-y.start);
+  const videoClips=clips.filter(c=>c.track===0||c.track===1).sort((x,y)=>x.start-y.start);
   if(!videoClips.length){setNotice('أضف فيديو أو صورة إلى مسار VIDEO 01 أولاً');return;}
   const missing=[...videoClips,...clips.filter(c=>c.track===3||c.track===4)].find(c=>!media.find(m=>m.id===c.mediaId)?.path);
   if(missing){setNotice('أعد استيراد ملفات المشروع من داخل نسخة Windows لتجهيز مسارات الملفات');return;}

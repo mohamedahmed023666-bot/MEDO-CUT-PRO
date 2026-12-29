@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, webUtils } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const ffmpegPath = require('ffmpeg-static');
@@ -8,8 +8,6 @@ function createWindow(){
  if (app.isPackaged) win.loadFile(path.join(__dirname, '../dist/index.html'));
  else win.loadURL('http://127.0.0.1:5173');
 }
-
-ipcMain.handle('medocut:get-path', (event, file) => webUtils.getPathForFile(file));
 
 ipcMain.handle('medocut:export', async (_event, project) => {
  if (!ffmpegPath) throw new Error('تعذر العثور على FFmpeg');
@@ -53,7 +51,7 @@ ipcMain.handle('medocut:export', async (_event, project) => {
  if (audios.length) args.push('-map', '[aout]');
  args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart');
  if (audios.length) args.push('-c:a', 'aac', '-b:a', '192k');
- args.push(chosen.filePath);
+ args.push('-shortest', chosen.filePath);
  await new Promise((resolve, reject) => {
    const child = spawn(ffmpegPath, args, { windowsHide: true });
    let error = '';

@@ -1,7 +1,6 @@
-name: Build MEDO CUT PRO
+name: Validate MEDO CUT PRO
+
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -16,11 +15,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          # No npm cache until a package-lock.json is committed.
-          # setup-node's npm cache requires a lockfile before npm install runs.
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build application
+      - name: Validate application build
         run: npm run build
